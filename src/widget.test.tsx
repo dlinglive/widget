@@ -48,7 +48,7 @@ describe("loadDlingLive", () => {
     wrapped("api");
     expect(onOpen).toHaveBeenCalledWith("api");
     off();
-    wrapped("interaction");
+    wrapped("mini");
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 

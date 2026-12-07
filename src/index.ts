@@ -14,7 +14,7 @@ export interface IdentifyOptions {
 
 export type BootCallback = (error: Error | null) => void;
 
-export type OpenReason = "api" | "interaction" | "link";
+export type OpenReason = "api" | "mini" | "link";
 export type CloseReason = "api" | "interaction" | "back" | "player";
 
 export interface LoadOptions {
