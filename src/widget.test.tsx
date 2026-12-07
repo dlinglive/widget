@@ -1,8 +1,15 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_LOADER_SRC, loadDlingLive } from "./index";
-import { DlingLive } from "./react";
+import {
+  attachDlingLiveFrame,
+  DEFAULT_LOADER_SRC,
+  DEMO_ROOT_ID,
+  embedDlingLive,
+  loadDlingLive,
+  playerPath,
+} from "./index";
+import { DlingLive, DlingLivePlayer } from "./react";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -86,5 +93,95 @@ describe("<DlingLive>", () => {
       ["boot", { channel: "test-b" }],
       ["destroy"],
     ]);
+  });
+});
+
+describe("playerPath", () => {
+  it("builds the channel, broadcast, read-only preview and demo frame paths", () => {
+    expect(playerPath({ channel: "test a" })).toBe("/web/c/test%20a");
+    expect(playerPath({ session: "bs_abcdefgh" })).toBe("/web/live/bs_abcdefgh");
+    expect(playerPath({ session: "bs_abcdefgh", preview: true })).toBe("/web/preview/bs_abcdefgh");
+    expect(playerPath({ demo: true })).toBe("/web/frame");
+  });
+});
+
+describe("embedDlingLive", () => {
+  afterEach(() => history.replaceState(null, "", "/"));
+
+  it("puts the read-only broadcast player in the given area and removes it on destroy", () => {
+    const box = document.createElement("div");
+    const live = embedDlingLive(box, { session: "bs_abcdefgh", preview: true });
+    expect(box.querySelector("iframe")?.src).toBe("https://dling.live/web/preview/bs_abcdefgh");
+    live.destroy();
+    expect(box.querySelector("iframe")).toBeNull();
+  });
+
+  it("uses this page's origin when origin is empty", () => {
+    const live = embedDlingLive(document.body, {
+      session: "bs_abcdefgh",
+      preview: true,
+      origin: "",
+    });
+    expect(live.frame.src).toBe(`${location.origin}/web/preview/bs_abcdefgh`);
+  });
+
+  it("never embeds a same-origin player inside a player page", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    history.replaceState(null, "", "/web/preview/bs_abcdefgh");
+    const live = embedDlingLive(document.body, { demo: true, origin: "" });
+    expect(live.frame.getAttribute("src")).toBeNull();
+    expect(error).toHaveBeenCalledTimes(1);
+    error.mockRestore();
+  });
+
+  it("hands over the demo root once the frame announces it is ready", () => {
+    const doc = document.implementation.createHTMLDocument();
+    const root = doc.createElement("div");
+    root.id = DEMO_ROOT_ID;
+    doc.body.appendChild(root);
+    const win = new EventTarget();
+    const frame = {
+      src: "",
+      contentWindow: win,
+      contentDocument: doc,
+      removeAttribute: vi.fn(),
+    } as unknown as HTMLIFrameElement;
+    const onRoot = vi.fn();
+    const detach = attachDlingLiveFrame(frame, { demo: true, origin: "", onRoot });
+    expect(frame.src).toBe(`${location.origin}/web/frame`);
+    expect(onRoot).not.toHaveBeenCalled();
+    doc.documentElement.dataset.dlingliveFrame = "ready";
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: { type: "dlinglive:frame-ready" },
+        source: win as unknown as Window,
+      }),
+    );
+    expect(onRoot).toHaveBeenCalledWith(root);
+    detach();
+    expect(frame.removeAttribute).toHaveBeenCalledWith("src");
+  });
+});
+
+describe("<DlingLivePlayer>", () => {
+  it("renders the iframe on the server-safe path and points it at the read-only player", () => {
+    const box = document.createElement("div");
+    const root = createRoot(box);
+    act(() =>
+      root.render(
+        <DlingLivePlayer
+          session="bs_abcdefgh"
+          preview
+          title="미리보기"
+          id="pv"
+          className="pvframe"
+        />,
+      ),
+    );
+    const frame = box.querySelector("iframe");
+    expect(frame?.id).toBe("pv");
+    expect(frame?.className).toBe("pvframe");
+    expect(frame?.src).toBe("https://dling.live/web/preview/bs_abcdefgh");
+    act(() => root.unmount());
   });
 });

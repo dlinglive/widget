@@ -11,6 +11,7 @@
 - [설치](#설치)
 - [빠른 시작](#빠른-시작)
 - [API](#api)
+- [고정 영역에 넣기](#고정-영역에-넣기)
 - [동작 방식](#동작-방식)
 - [CSP 설정](#csp-설정)
 - [script 태그로 설치](#script-태그로-설치)
@@ -110,7 +111,27 @@ SPA 에서 위젯을 띄울 화면을 벗어날 때는 `live.destroy()` 를 부�
 
 ### 타입
 
-`BootOptions`, `BootCallback`, `OpenReason`, `CloseReason`, `LoadOptions`, `DlingLiveApi`, `DlingLiveProps` 를 export 합니다. 전역 `window.DlingLive` 타입도 함께 선언됩니다.
+`BootOptions`, `BootCallback`, `OpenReason`, `CloseReason`, `LoadOptions`, `DlingLiveApi`, `DlingLiveProps`, `PlayerTarget`, `EmbedTarget`, `EmbedOptions`, `DlingLiveEmbed`, `DlingLivePlayerProps` 를 export 합니다. 전역 `window.DlingLive` 타입도 함께 선언됩니다.
+
+## 고정 영역에 넣기
+
+플로팅 런처 대신 페이지 안 정해진 칸에 플레이어 하나를 넣습니다. 지금은 들링라이브 관리자 화면(같은 출처)에서 쓰는 두 가지만 열립니다.
+
+```tsx
+import { DlingLivePlayer } from "@dlinglive/widget/react";
+
+<DlingLivePlayer session="BROADCAST_ID" preview title="시청자 화면 미리보기" className="preview" />;
+```
+
+| 대상                         | 화면                                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `{ session, preview: true }` | 방송의 시청자 화면을 읽기 전용으로 띄웁니다. 시청자 수·재생 집계·좋아요·채팅 전송을 남기지 않습니다. |
+| `{ demo: true }`             | 빈 데모 프레임을 띄우고, React 면 `children` 을 그 안에 그립니다.                                    |
+
+- `origin` 기본은 `https://dling.live`, `""` 이면 지금 페이지와 같은 출처입니다.
+- iframe 은 서버 렌더링에도 그려지고 `src` 는 브라우저에서 마운트된 뒤 붙습니다. 같은 출처의 시청 페이지 안에서는 자기 자신을 넣지 않습니다.
+- React 가 아니면 `embedDlingLive(container, { session, preview: true })` 가 iframe 을 만들고 `destroy()` 로 지웁니다.
+- `playerPath({ channel })`·`playerPath({ session })` 은 채널·방송 시청 주소 경로입니다(`https://dling.live` 뒤에 붙입니다).
 
 ## 동작 방식
 

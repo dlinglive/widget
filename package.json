@@ -1,6 +1,6 @@
 {
   "name": "@dlinglive/widget",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "dlinglive 라이브 위젯 로더와 React 컴포넌트",
   "license": "UNLICENSED",
   "repository": {
@@ -37,10 +37,14 @@
     "check:ci": "pnpm format:check && pnpm lint && pnpm typecheck"
   },
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=18",
+    "react-dom": ">=18"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "react-dom": {
       "optional": true
     }
   },

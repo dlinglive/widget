@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- 고정 영역 임베드: `embedDlingLive(container, options)`·React `<DlingLivePlayer>`. 플로팅 런처 대신 페이지 안 정해진 칸에 플레이어 하나를 넣는다. `{ session, preview: true }` 는 읽기 전용 방송 화면(시청자 수·재생 집계·전송 없음), `{ demo: true }` 는 데모 프레임(호출한 쪽이 `children` 을 프레임 안에 그린다). 둘 다 들링라이브 관리자 화면과 같은 출처에서만 열린다. 같은 출처의 플레이어 페이지 안에서는 넣지 않는다. 근거: Firework Storyblock(컨테이너 안 인라인 플레이어).
+- `playerPath(target)`: 채널·방송·읽기 전용·데모 시청 경로. `LOADER_PATH`·`DLING_ORIGIN` 상수.
+- `react-dom` 을 선택 peer 로 추가(`<DlingLivePlayer demo>` 의 portal). 기존 `loadDlingLive`·`<DlingLive>` 는 그대로다.
+
 ## 0.7.0
 
 - 기본 로더는 `https://dling.live/widget/loader.js`다. 패키지를 사용 중이면 0.7.0으로 올리고, HTML에 직접 넣었거나 `src`를 지정했다면 이 주소로 갱신한다.
