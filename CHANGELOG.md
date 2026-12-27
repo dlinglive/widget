@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- 코드 변경 없음. README 를 지금 위젯 동작에 맞췄다: 따로 떠 있는 런처 버튼·LIVE 배지는 없고, 띄울 방송이 있을 때 미니 플레이어가 뜬다. `position` 은 미니 플레이어 위치이고 관리자 PIP 위치가 우선한다. 미니 플레이어 높이(기본 20px, 관리자 위젯 높이, 사이트 CSS `--dl-y` 우선)를 적었다.
+
 ## 0.8.0
 
 - 고정 영역 임베드: `embedDlingLive(container, options)`·React `<DlingLivePlayer>`. 플로팅 런처 대신 페이지 안 정해진 칸에 플레이어 하나를 넣는다. `{ session, preview: true }` 는 읽기 전용 방송 화면(시청자 수·재생 집계·전송 없음), `{ demo: true }` 는 데모 프레임(호출한 쪽이 `children` 을 프레임 안에 그린다). 둘 다 들링라이브 관리자 화면과 같은 출처에서만 열린다. 같은 출처의 플레이어 페이지 안에서는 넣지 않는다. 근거: Firework Storyblock(컨테이너 안 인라인 플레이어).
