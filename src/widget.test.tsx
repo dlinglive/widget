@@ -41,6 +41,12 @@ describe("loadDlingLive", () => {
     expect(window.DlingLive?.q).toEqual([["identify", m]]);
   });
 
+  it("queues track signals for the loader", () => {
+    const signal = { stage: "paid", amountKrw: 39000, orderRef: "1234" } as const;
+    loadDlingLive({ src: "https://cdn.example/loader.js" }).track(signal);
+    expect(window.DlingLive?.q).toEqual([["track", signal]]);
+  });
+
   it("hands the boot callback to the loader", () => {
     const done = vi.fn();
     loadDlingLive({ src: "https://cdn.example/loader.js" }).boot({ channel: "test-a" }, done);

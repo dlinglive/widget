@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `track({ stage, planName, amountKrw, orderRef, idempotencyKey })`: 가입·결제 같은 전환 단계를 고객사 페이지가 직접 보낸다. 관리자 위젯 설치에서 전환 연동을 켠 채널만 기록한다. 근거: 채널톡 `track`, Intercom `trackEvent`.
 - 로더와 플레이어를 불러올 때 Referer에 방문 페이지의 경로와 쿼리가 실리지 않도록 출처만 보낸다.
 
 ## 0.8.2

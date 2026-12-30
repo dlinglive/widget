@@ -19,11 +19,21 @@ export type BootCallback = (error: Error | null) => void;
 export type OpenReason = "api" | "mini" | "link";
 export type CloseReason = "api" | "interaction" | "back" | "player";
 
+export type TrackStage = "visit" | "click" | "form" | "checkout" | "paid";
+
+export interface TrackOptions {
+  stage: TrackStage;
+  planName?: string;
+  amountKrw?: number;
+  orderRef?: string;
+  idempotencyKey?: string;
+}
+
 export interface LoadOptions {
   src?: string;
 }
 
-type Command = "boot" | "identify" | "open" | "close" | "destroy" | "onOpen" | "onClose";
+type Command = "boot" | "identify" | "track" | "open" | "close" | "destroy" | "onOpen" | "onClose";
 type Global = ((cmd: Command, ...args: unknown[]) => void) & { q?: unknown[][]; loaded?: boolean };
 
 declare global {
@@ -35,6 +45,7 @@ declare global {
 export interface DlingLiveApi {
   boot(options: BootOptions, callback?: BootCallback): void;
   identify(options: IdentifyOptions | null): void;
+  track(signal: TrackOptions): void;
   open(): void;
   close(): void;
   destroy(): void;
@@ -62,6 +73,7 @@ function subscribe<R>(cmd: "onOpen" | "onClose", handler: (reason: R) => void): 
 const api: DlingLiveApi = {
   boot: (options, callback) => (callback ? call("boot", options, callback) : call("boot", options)),
   identify: (options) => call("identify", options),
+  track: (signal) => call("track", signal),
   open: () => call("open"),
   close: () => call("close"),
   destroy: () => call("destroy"),
