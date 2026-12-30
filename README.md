@@ -167,7 +167,7 @@ img-src https://*.cloudflarestream.com
 빌드 도구 없이 HTML 에 직접 넣거나, 아임웹·식스샵·고도몰·메이크샵·카페24·Shopify·WordPress 같은 쇼핑몰 빌더의 "코드 삽입" 설정에 붙여 넣을 때는 패키지 없이 아래 한 줄이면 됩니다.
 
 ```html
-<script async src="https://dling.live/widget/loader.js" data-channel="CHANNEL_SLUG"></script>
+<script async referrerpolicy="strict-origin" src="https://dling.live/widget/loader.js" data-channel="CHANNEL_SLUG"></script>
 ```
 
 미니 플레이어를 왼쪽에 두려면 `data-position="left"` 를, 첫 방문 미니 플레이어를 끄려면 `data-mini="false"` 를 더합니다. CSP 에 nonce 를 쓰면 이 script 태그에 `nonce` 를 붙이세요. 위젯 스타일에도 같은 값이 쓰입니다.

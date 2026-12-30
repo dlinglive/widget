@@ -26,6 +26,7 @@ describe("loadDlingLive", () => {
     loadDlingLive();
     loadDlingLive({ src: "https://other.example/loader.js" });
     expect(scripts()).toHaveLength(1);
+    expect((scripts()[0] as HTMLScriptElement).referrerPolicy).toBe("strict-origin");
     expect((scripts()[0] as HTMLScriptElement).src).toBe(DEFAULT_LOADER_SRC);
   });
 
@@ -111,6 +112,7 @@ describe("embedDlingLive", () => {
   it("puts the read-only broadcast player in the given area and removes it on destroy", () => {
     const box = document.createElement("div");
     const live = embedDlingLive(box, { session: "bs_abcdefgh", preview: true });
+    expect(live.frame.referrerPolicy).toBe("strict-origin");
     expect(box.querySelector("iframe")?.src).toBe("https://dling.live/web/preview/bs_abcdefgh");
     live.destroy();
     expect(box.querySelector("iframe")).toBeNull();

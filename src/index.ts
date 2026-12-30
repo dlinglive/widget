@@ -82,6 +82,7 @@ export function loadDlingLive(options: LoadOptions = {}): DlingLiveApi {
     const script = document.createElement("script");
     script.id = SCRIPT_ID;
     script.async = true;
+    script.referrerPolicy = "strict-origin";
     script.src = options.src ?? DEFAULT_LOADER_SRC;
     document.head.appendChild(script);
   }
@@ -122,6 +123,7 @@ export function attachDlingLiveFrame(frame: HTMLIFrameElement, options: EmbedOpt
     console.error("[dlinglive] 플레이어 페이지 안에는 플레이어를 넣지 않습니다");
     return () => {};
   }
+  frame.referrerPolicy = "strict-origin";
   frame.src = src.href;
   if (!("demo" in options)) return () => frame.removeAttribute("src");
   const esc = (e: KeyboardEvent) => {
